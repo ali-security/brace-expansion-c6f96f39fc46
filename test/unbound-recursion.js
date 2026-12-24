@@ -1,5 +1,6 @@
 var test = require('tape');
 var expand = require('..');
+var performance = require('perf_hooks').performance;
 
 
 // https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-3jxr-9vmj-r5cp

@@ -1,5 +1,6 @@
 var test = require('tape');
 var expand = require('..');
+var performance = require('perf_hooks').performance;
 
 // Bypass of CVE-2026-14257's mitigation: each comma-separated alternative
 // (`{alt,alt,...}`) is expanded independently, and `maxLength` only bounded
@@ -33,7 +34,7 @@ test('total length across comma alternatives is bounded', async t => {
     var bigExpanded = expand(bigStr)
     var bigTotal = bigExpanded.reduce((sum, s) => sum + s.length, 0)
     t.ok(
-      bigTotal <= 4_000_000,
+      bigTotal <= 4000000,
       `Expected total length (${bigTotal}) to stay bounded`,
     )
   })
@@ -45,14 +46,14 @@ test('total length across comma alternatives is bounded', async t => {
 // elements before `combine` could discard them cost time proportional to
 // `max * width` - a ~400KB input blocked the event loop for over two minutes.
 test('padded sequences respect maxLength while generating', async t => {
-  var str = '{' + '0'.repeat(400_000) + '1..100000}'
+  var str = '{' + '0'.repeat(400000) + '1..100000}'
   var startTime = performance.now()
   var expanded = expand(str)
   var elapsed = performance.now() - startTime
 
   var totalLength = expanded.reduce((sum, s) => sum + s.length, 0)
   t.ok(
-    totalLength <= 4_000_000,
+    totalLength <= 4000000,
     `Expected total length (${totalLength}) to stay bounded`,
   )
   t.ok(expanded.length > 0, 'still returns a (truncated) result')

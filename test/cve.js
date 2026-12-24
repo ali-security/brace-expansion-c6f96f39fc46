@@ -1,6 +1,7 @@
 var test = require('tape');
 var expand = require('..');
 var fs = require('fs');
+var performance = require('perf_hooks').performance;
 
 // CVE-2026-14257: `max` caps the number of results but not their length, so
 // chaining many brace groups keeps the count under `max` while each result
@@ -15,7 +16,7 @@ test('total expansion length is bounded', function(t) {
 
   var totalLength = expanded.reduce(function (sum, s) { return sum + s.length; }, 0)
   t.ok(
-    totalLength <= 4_000_000,
+    totalLength <= 4000000,
     `Expected total length (${totalLength}) to be bounded`,
   )
   t.ok(expanded.length > 0, 'still returns a (truncated) result')
@@ -36,7 +37,7 @@ test('total expansion length is bounded', function(t) {
       0,
     )
     t.ok(
-      total <= 4_000_000,
+      total <= 4000000,
       `Expected total length (${total}) to stay bounded at ${groups} groups`,
     )
   }
@@ -49,12 +50,12 @@ test('total expansion length is bounded', function(t) {
 // `RangeError: Maximum call stack size exceeded` around ~2,700 groups now
 // returns a bounded result.
 test('deep chaining does not overflow the stack', function(t) {
-  var str = '{a,b}'.repeat(50_000)
+  var str = '{a,b}'.repeat(50000)
   t.doesNotThrow(() => {
     var expanded = expand(str)
     t.ok(expanded.length > 0, 'still returns a (truncated) result')
     t.ok(
-      expanded.reduce(function (sum, s) { return sum + s.length; }, 0) <= 4_000_000,
+      expanded.reduce(function (sum, s) { return sum + s.length; }, 0) <= 4000000,
       'output stays bounded',
     )
   })
@@ -64,20 +65,20 @@ test('deep chaining does not overflow the stack', function(t) {
 
 test('maxLength option bounds output size', function (t) {
   var str = '{a,b}'.repeat(1500)
-  var expanded = expand(str, { maxLength: 100_000 })
+  var expanded = expand(str, { maxLength: 100000 })
   var totalLength = expanded.reduce(function (sum, s) { return sum + s.length; }, 0)
   t.ok(
-    totalLength <= 100_000,
+    totalLength <= 100000,
     `Expected total length (${totalLength}) to respect maxLength`,
   )
 
   // The `${...}` literal branch combines its body with the expanded tail and
   // must be bounded the same way.
   var dollar = '${x}' + '{a,b}'.repeat(20)
-  var expandedDollar = expand(dollar, { maxLength: 100_000 })
+  var expandedDollar = expand(dollar, { maxLength: 100000 })
   var dollarLength = expandedDollar.reduce(function (sum, s) { return sum + s.length; }, 0)
   t.ok(
-    dollarLength <= 100_000,
+    dollarLength <= 100000,
     `Expected total length (${dollarLength}) to respect maxLength`,
   )
 
